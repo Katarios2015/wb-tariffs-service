@@ -50,7 +50,10 @@ export class SyncTariffsJob {
         const ids = [process.env.GOOGLE_SPREADSHEET_1, process.env.GOOGLE_SPREADSHEET_2, process.env.GOOGLE_SPREADSHEET_3].filter((id): id is string =>
             Boolean(id),
         );
-
+        console.log(
+            "Available spreadsheet IDs:",
+            [process.env.GOOGLE_SPREADSHEET_1, process.env.GOOGLE_SPREADSHEET_2, process.env.GOOGLE_SPREADSHEET_3].filter(Boolean),
+        );
         if (ids.length === 0) {
             console.log("⚠️ No Google Spreadsheet IDs configured");
         }

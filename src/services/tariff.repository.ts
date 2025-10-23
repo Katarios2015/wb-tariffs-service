@@ -1,6 +1,16 @@
 import { WbWarehouseTariff, TariffDbRecord } from "../types/wb-tariffs.types.js";
-import knexConfig from "../config/knex/knexfile.js";
+
 import knex from "knex";
+const knexConfig = {
+    client: "pg",
+    connection: {
+        host: process.env.POSTGRES_HOST || "postgres",
+        port: parseInt(process.env.POSTGRES_PORT || "5432"),
+        database: process.env.POSTGRES_DB || "postgres",
+        user: process.env.POSTGRES_USER || "postgres",
+        password: process.env.POSTGRES_PASSWORD || "postgres",
+    },
+};
 
 const db = knex(knexConfig);
 

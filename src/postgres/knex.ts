@@ -1,5 +1,20 @@
 import _knex from "knex";
-import knexConfig from "#config/knex/knexfile.js";
+const isProduction = process.env.NODE_ENV === "production";
+
+const knexConfig = {
+    client: "pg",
+    connection: {
+        host: process.env.POSTGRES_HOST || "postgres",
+        port: parseInt(process.env.POSTGRES_PORT || "5432"),
+        database: process.env.POSTGRES_DB || "postgres",
+        user: process.env.POSTGRES_USER || "postgres",
+        password: process.env.POSTGRES_PASSWORD || "postgres",
+    },
+    migrations: {
+        directory: isProduction ? "./dist/postgres/migrations" : "./src/postgres/migrations",
+        tableName: "migrations",
+    },
+};
 
 const knex = _knex(knexConfig);
 export default knex;
@@ -26,11 +41,11 @@ function logMigrationList(list: [{ name: string }[], { file: string }[]]) {
 }
 
 function logSeedRun(result: [string[]]) {
-    if(result[0].length === 0) {
+    if (result[0].length === 0) {
         console.log("No seeds to run");
     }
     console.log(`Ran ${result[0].length} seed files`);
-    for(const seed of result[0]) {
+    for (const seed of result[0]) {
         console.log("- " + seed?.split(/\/|\\/).pop());
     }
     // Ran 5 seed files

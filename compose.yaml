@@ -1,5 +1,4 @@
-# provide a name if you wish
-# name: btlz-test
+name: btlz-wb-test
 
 networks:
     postgres-net:
@@ -12,69 +11,47 @@ volumes:
 services:
     postgres:
         container_name: postgres
-
         image: postgres:16.1-alpine
-
         environment:
-            - PGPORT=${POSTGRES_PORT}
-            - POSTGRES_DB=${POSTGRES_DB}
-            - POSTGRES_USER=${POSTGRES_USER}
-            - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+            - POSTGRES_DB=postgres
+            - POSTGRES_USER=postgres
+            - POSTGRES_PASSWORD=postgres
             - PGDATA=/var/lib/postgresql/data/pgdata
-
         volumes:
             - postgres-vol:/var/lib/postgresql/data
-
         networks:
             - postgres-net
-
-        expose:
-            - ${POSTGRES_PORT}
-
         ports:
-            - ${POSTGRES_PORT}:${POSTGRES_PORT}
-
+            - "5432:5432"
         healthcheck:
-            test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+            test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
             interval: 10s
             timeout: 5s
             retries: 5
             start_period: 10s
-
         restart: unless-stopped
 
     app:
         container_name: app
-
-        build:
-            context: .
-            dockerfile: Dockerfile
-        env_file:
-            - .env
-
+        build: .
         environment:
             POSTGRES_HOST: postgres
-            POSTGRES_PORT: ${POSTGRES_PORT}
-            POSTGRES_DB: ${POSTGRES_DB}
-            POSTGRES_USER: ${POSTGRES_USER}
-            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-            PORT: ${APP_PORT}
+            POSTGRES_PORT: 5432
+            POSTGRES_DB: postgres
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: postgres
+            PORT: 3000
             NODE_ENV: production
-
+            WB_API_TOKEN: ${WB_API_TOKEN}
+            GOOGLE_SPREADSHEET_1: ${GOOGLE_SPREADSHEET_1}
+            GOOGLE_SPREADSHEET_2: ${GOOGLE_SPREADSHEET_2}
+            GOOGLE_SPREADSHEET_3: ${GOOGLE_SPREADSHEET_3}
         ports:
-            - ${APP_PORT}:${APP_PORT}
-
+            - "3000:3000"
         depends_on:
             postgres:
                 condition: service_healthy
         networks:
             - postgres-net
-
-        logging:
-            driver: json-file
-            options:
-                max-size: 10m
-                max-file: 5
-
-        command: ["npm", "run", "start"]
+        command: sh -c "npx knex migrate:latest --knexfile knexfile.cjs && npm run start"
         restart: unless-stopped

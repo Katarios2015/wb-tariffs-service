@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { syncTariffsJob } from "./jobs/sync-tariffs.job.js";
 import cron from "node-cron";
+import knex from "./postgres/knex.js";
 
 class Application {
     constructor() {
@@ -9,6 +10,8 @@ class Application {
 
     async start() {
         try {
+            await this.runMigrations();
+
             // Запускаем сразу при старте
             await this.runSync();
 
@@ -25,12 +28,22 @@ class Application {
         }
     }
 
+    private async runMigrations(): Promise<void> {
+        try {
+            console.log("🗄️ Running database migrations...");
+            await knex.migrate.latest();
+            console.log("✅ Database migrations completed");
+        } catch (error) {
+            console.error("❌ Database migrations failed:", error);
+            throw error;
+        }
+    }
+
     private async runSync(): Promise<void> {
         try {
             await syncTariffsJob.execute();
         } catch (error) {
             console.error("❌ Sync failed:", error);
-            // Не выходим из приложения при ошибке синхронизации
         }
     }
 }
